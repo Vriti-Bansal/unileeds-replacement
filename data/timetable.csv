@@ -1,0 +1,8 @@
+sessionId,moduleCode,moduleName,type,date,start,end,room,building,changed
+S01,COMP2850,Software Engineering,Lecture,2026-11-30,09:00,11:00,Teaching lab 2.05,William Bragg,false
+S02,COMP2870,Module name here,Lab,2026-11-30,11:00,12:00,Cluster GR.07,Clarendon,false
+S03,COMP2870,Module name here,Lecture,2026-11-30,14:00,16:00,Chemistry LT A (2.15),Chemistry,true
+S04,COMP2860,Module name here,Lecture,2026-12-01,09:00,11:00,LT 20,Roger Stevens,false
+S05,COMP2850,Software Engineering,Lecture,2026-12-02,10:00,12:00,Worsley SR (8.43Y),Worsley,false
+S06,COMP2870,Module name here,Tutorial,2026-12-03,16:00,17:00,SR 2.06,Baines Wing,false
+S07,COMP2860,Module name here,Lab,2026-12-04,13:00,15:00,Teaching lab 2.05,William Bragg,false
