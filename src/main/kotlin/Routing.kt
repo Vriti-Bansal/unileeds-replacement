@@ -13,6 +13,7 @@ fun Application.configureRouting() {
     routing {
         staticResources("/static", "static")
         checkInRoutes()
+        attendanceRoutes()
 
         get("/") {
             call.respondRedirect("/timetable")
@@ -49,6 +50,7 @@ fun Application.configureRouting() {
                 }
                 body {
                     h1 { +"This week" }
+                    a(href = "/attendance") { +"My attendance" }
 
                     if (message != null) {
                         div("message") {
