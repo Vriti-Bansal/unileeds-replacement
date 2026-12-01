@@ -1,53 +1,71 @@
 package com.example
 
+import io.ktor.server.application.*
 import io.ktor.server.html.*
 import io.ktor.server.routing.*
 import kotlinx.html.*
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
+// Attended or missed (US3) and weekly total (US7)
 fun Route.attendanceRoutes() {
     get("/attendance") {
         val now = LocalDateTime.now()
-        val timeFormat = DateTimeFormatter.ofPattern("HH:mm")
-        val dateFormat = DateTimeFormatter.ofPattern("EEE d MMM")
-
-        // Only classes that have already ended are marked (US3, criterion 3)
         val ended = TimetableStore.all()
             .filter { LocalDateTime.of(it.date, it.end).isBefore(now) }
             .sortedWith(compareByDescending<ClassSession> { it.date }.thenByDescending { it.start })
-
-        val attendedCount = ended.count { AttendanceStore.hasCheckedIn(it.sessionId) }
+        val attended = ended.count { AttendanceStore.hasCheckedIn(it.sessionId) }
+        val missed = ended.count {
+            !AttendanceStore.hasCheckedIn(it.sessionId) &&
+                !now.isBefore(LocalDateTime.of(it.date, AttendanceStore.CLOSING_TIME))
+        }
+        val pending = ended.size - attended - missed
 
         call.respondHtml {
-            head {
-                title { +"My attendance" }; link(rel = "stylesheet", href = "/static/style.css")
-                meta(name = "viewport", content = "width=device-width, initial-scale=1")
-            }
-            body {
-                a(href = "/timetable") { +"← Back to timetable" }
-                h1 { +"My attendance" }
-                p { strong { +"$attendedCount of ${ended.size} classes attended so far" } }   // US7
-
-                if (ended.isEmpty()) {
-                    p { +"No classes have finished yet." }
+            appPage("Attendance", "/attendance", header = {
+                pageHeading("This week", "Attendance")
+            }) {
+                div("summary-card") {
+                    p("summary-main") {
+                        span("summary-num") { +"$attended" }
+                        span("summary-of") { +" of ${ended.size}" }
+                    }
+                    p("summary-label") { +"classes attended so far" }
+                    div("summary-split") {
+                        pill("$attended attended", "success")
+                        pill("$missed missed", "danger")
+                        if (pending > 0) pill("$pending can still check in", "neutral")
+                    }
                 }
 
-                ul {
-                    for (s in ended) {
-                        val checkIn = AttendanceStore.find(s.sessionId)
-                        val deadline = LocalDateTime.of(s.date, AttendanceStore.CLOSING_TIME)
-                        li {
-                            strong { +s.displayName }
-                            +" · ${s.type} · ${s.date.format(dateFormat)} ${s.start}"
-                            br()
-                            when {
-                                checkIn != null ->
-                                    +"Attended (checked in ${checkIn.checkedInAt.format(timeFormat)})"
-                                now.isBefore(deadline) ->
-                                    +"Not checked in yet. You can still check in until 11 pm."
-                                else ->
-                                    +"Missed"
+                if (ended.isEmpty()) {
+                    div("empty-state") { p { +"No classes have finished yet." } }
+                }
+
+                for (s in ended) {
+                    val checkIn = AttendanceStore.find(s.sessionId)
+                    val deadline = LocalDateTime.of(s.date, AttendanceStore.CLOSING_TIME)
+                    article("class-row ${typeClass(s.type)}") {
+                        div("row-time") {
+                            span("start") { +s.date.format(DateTimeFormatter.ofPattern("EEE")) }
+                            span("end") { +s.date.format(DateTimeFormatter.ofPattern("d MMM")) }
+                        }
+                        div("row-card") {
+                            div("row-head") { h3("row-title") { +s.displayName } }
+                            p("row-sub") { +"${s.type} · ${s.start.format(TIME_FORMAT)}–${s.end.format(TIME_FORMAT)}" }
+                            div("row-foot") {
+                                span("row-place") {
+                                    unsafe { +Icons.PIN }
+                                    +s.room
+                                }
+                                when {
+                                    checkIn != null ->
+                                        pill("Attended · ${checkIn.checkedInAt.format(TIME_FORMAT)}", "success")
+                                    now.isBefore(deadline) ->
+                                        pill("Not checked in · closes 11 pm", "neutral")
+                                    else ->
+                                        pill("Missed", "danger")
+                                }
                             }
                         }
                     }

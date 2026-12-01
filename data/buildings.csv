@@ -1,0 +1,7 @@
+name,entrances,opens,closes,keyCard
+Baines Wing,Main entrance; Rear entrance,08:00,18:00,false
+Chemistry,Main entrance; West door,08:00,18:00,false
+Clarendon,Main entrance; Side entrance,08:00,21:00,true
+Roger Stevens,North entrance; South entrance,08:00,19:00,false
+William Bragg,Main entrance; Rear entrance,07:30,22:00,true
+Worsley,Main reception; Level 8 entrance,08:00,18:00,true

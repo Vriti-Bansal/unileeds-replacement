@@ -68,13 +68,16 @@ object AttendanceStore {
 
 fun Route.checkInRoutes() {
     post("/checkin") {
-        val sessionId = call.receiveParameters()["sessionId"]
-        val session = sessionId?.let { TimetableStore.find(it) }
+        val params = call.receiveParameters()
+        // Go back to the screen the student checked in from
+        val returnTo = params["returnTo"]?.takeIf { it.startsWith("/") && !it.startsWith("//") } ?: "/"
+        val sep = if ("?" in returnTo) "&" else "?"
+        val session = params["sessionId"]?.let { TimetableStore.find(it) }
         if (session == null) {
-            call.respondRedirect("/timetable?result=NOT_FOUND")
+            call.respondRedirect("$returnTo${sep}result=NOT_FOUND")
             return@post
         }
         val result = AttendanceStore.checkIn(session)
-        call.respondRedirect("/timetable?result=${result.name}&session=${session.sessionId}")
+        call.respondRedirect("$returnTo${sep}result=${result.name}&session=${session.sessionId}")
     }
 }
