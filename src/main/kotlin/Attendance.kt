@@ -21,7 +21,7 @@ fun Route.attendanceRoutes() {
 
         call.respondHtml {
             head {
-                title { +"My attendance" }
+                title { +"My attendance" }; link(rel = "stylesheet", href = "/static/style.css")
                 meta(name = "viewport", content = "width=device-width, initial-scale=1")
             }
             body {

@@ -45,7 +45,7 @@ fun Application.configureRouting() {
 
             call.respondHtml {
                 head {
-                    title { +"My timetable" }
+                    title { +"My timetable" }; link(rel = "stylesheet", href = "/static/style.css")
                     meta(name = "viewport", content = "width=device-width, initial-scale=1")
                 }
                 body {
